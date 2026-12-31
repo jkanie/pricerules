@@ -1,5 +1,7 @@
 # pricerules
 
+[![CI](https://github.com/jkanie/pricerules/actions/workflows/ci.yml/badge.svg)](https://github.com/jkanie/pricerules/actions/workflows/ci.yml)
+
 A pricing and discount rule engine with an HTTP API, built on Laravel. You store products and rules, send a cart, and get back the price of every line plus the reason each rule applied or was skipped.
 
 ## What it does
@@ -175,6 +177,8 @@ DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_DATABASE=pricerules_test \
 ```
 
 On every push and pull request, GitHub Actions runs `vendor/bin/pint --test` with PHP 8.4. It also runs `php artisan test` with PHP 8.4 and 8.5, once on SQLite and once on a PostgreSQL 16 service (see [.github/workflows/ci.yml](.github/workflows/ci.yml)).
+
+Besides pushes and pull requests, GitHub Actions runs the CI work-flow every Monday at 09:41 UTC. A break that comes from a new release of a tool, a package, the runner image then shows within a week, with no push needed.
 
 57 tests with 12,990 assertions:
 
