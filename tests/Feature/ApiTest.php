@@ -411,4 +411,18 @@ class ApiTest extends TestCase
         $this->getJson('/api/rules')->assertOk()->assertJsonCount(0);
         $this->assertSame(2, Product::count());
     }
+
+    public function test_a_rule_or_order_id_that_is_not_a_whole_number_is_404(): void
+    {
+        // On PostgreSQL each of these gave 500: the bigint id cannot be compared with text or a number past bigint.
+        $id = $this->postJson('/api/rules', ['name' => 'x', 'type' => 'amount_off', 'params' => ['amount_cents' => 1]])->json('id');
+        foreach (['abc', '1.5', '-1', '0', '99999999999999999999', '9223372036854775808', '%25', ' '] as $bad) {
+            $this->getJson('/api/rules/'.rawurlencode($bad))->assertNotFound();
+            $this->getJson('/api/orders/'.rawurlencode($bad))->assertNotFound();
+            $this->deleteJson('/api/rules/'.rawurlencode($bad))->assertNotFound();
+        }
+        $this->getJson('/api/rules/9223372036854775807')->assertNotFound();
+        $this->getJson("/api/rules/{$id}")->assertOk()->assertJsonPath('name', 'x');
+        $this->assertSame(1, Rule::count());
+    }
 }

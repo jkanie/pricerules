@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BindsWholeNumberIds;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -9,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Rule extends Model
 {
+    use BindsWholeNumberIds;
+
     public const TYPES = ['percent_off', 'amount_off', 'buy_x_get_y', 'tiered', 'bundle', 'order_amount_off'];
 
     protected $fillable = [

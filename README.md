@@ -180,14 +180,14 @@ On every push and pull request, GitHub Actions runs `vendor/bin/pint --test` wit
 
 Besides pushes and pull requests, GitHub Actions runs the CI work-flow every Monday at 09:41 UTC. A break that comes from a new release of a tool, a package, the runner image then shows within a week, with no push needed.
 
-57 tests with 12,990 assertions:
+58 tests with 13,020 assertions:
 
 - The oracle test prices 500 seeded random carts against seeded random rule sets 2 ways: with the engine, and with a slow reference pricer in `tests/Support/ReferencePricer.php`. The reference is written from the rules in this README, without the engine's code. It counts free units 1 at a time, builds bundles 1 set at a time, hands out leftover cents 1 at a time. Half of the random bundles list SKUs, the other half list items with 1 to 3 units each. Every total, every discount on every line and every applied rule must match.
 - The same test checks the rules every quote must keep: no line below its floor or below 0, lines that add up to the total, a reason for every rule, an exclusive rule that applies alone.
 - Another test shuffles the rules of 100 scenarios and requires the same quote, which proves that the order the rules come in does not matter.
 - A database test stores 60 of the scenarios, prices them through `POST /api/quotes`, and compares the answer with the reference.
 - Unit tests pin each rule type, the rounding, the floors, the date window bounds, coupon limits.
-- API tests cover validation, coupon spending, a coupon running out (409), unknown coupons, pricing at another time. They send a staff token.
+- API tests cover validation, coupon spending, a coupon running out (409), unknown coupons, pricing at another time, rule and order ids that are not whole numbers (404). They send a staff token.
 - Token tests cover changes with no token (401), a shop token on changes (403), quotes and orders with a shop token, changes with a staff token, revoked tokens (401), the 3 token commands.
 - Rule command tests cover `rules:list` with each reason a rule cannot be used, `rules:show` with every field, and check that `--in-force`, `--type`, `--coupon` keep the same rules as the filters of `GET /api/rules`.
 - Product command tests cover `products:list` with a product that has no category and no cost, and check that `--category` keeps the same products as `GET /api/products?category=`, case included, and `--search` the same as `?q=`, with `%` as a plain character.
@@ -207,7 +207,7 @@ Besides pushes and pull requests, GitHub Actions runs the CI work-flow every Mon
 
 ## API
 
-All requests and answers are JSON. Send `Accept: application/json`.
+All requests and answers are JSON. Send `Accept: application/json`. A rule or order `{id}` that is not a whole number of 1 or more, or is past the largest bigint, gets 404, on SQLite and on PostgreSQL alike.
 
 | Method | Path | Token | What it does |
 |---|---|---|---|
