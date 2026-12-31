@@ -28,9 +28,9 @@ Shops and agencies that need discount rules they can read, test and explain to a
 ## Built with
 
 - PHP 8.4.27. `composer.json` requires PHP 8.4.27 or later in 8.4, or 8.5.12 or later. Those are the first releases with the fixes for CVE-2026-109618 and CVE-2026-109619. The locked Symfony 8 packages need PHP 8.4 in any case.
-- Laravel 13.40.0, started from the laravel/laravel 13.11.0 skeleton, run with Composer 2.8.12.
+- Laravel 13.50.0, started from the laravel/laravel 13.11.0 skeleton, run with Composer 2.8.12.
 - Tokens: Laravel Sanctum 4.3.3.
-- Tests: PHPUnit 12.5.43 through `php artisan test`. Style: Laravel Pint 1.32.1.
+- Tests: PHPUnit 12.5.43 through `php artisan test`. Style: Laravel Pint 1.33.0.
 - Databases: SQLite 3.45.1 (the default, and the test database) and PostgreSQL 16.15. The full test suite passes on both.
 
 ## Set-up
