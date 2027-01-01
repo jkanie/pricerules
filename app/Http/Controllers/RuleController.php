@@ -38,8 +38,7 @@ class RuleController extends Controller
         $text = trim((string) $request->query('q', ''));
         if ($text !== '') {
             // The same match as the product list: part of the name, A to Z folded, with % and _ taken as written.
-            $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], strtolower($text)).'%';
-            $query->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$like]);
+            $query->matching($text);
         }
 
         return $query->get();

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BindsWholeNumberIds;
+use App\Models\Concerns\MatchesTextAtoZ;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Rule extends Model
 {
-    use BindsWholeNumberIds;
+    use BindsWholeNumberIds, MatchesTextAtoZ;
 
     public const TYPES = ['percent_off', 'amount_off', 'buy_x_get_y', 'tiered', 'bundle', 'order_amount_off'];
 
@@ -61,6 +62,12 @@ class Rule extends Model
     }
 
     /** With $needs, the rules that need a coupon code. Without it, the rules that apply without 1. */
+    /** The rules whose name holds the text, matched as ?q= matches products. */
+    public function scopeMatching(Builder $query, string $text): void
+    {
+        self::whereHoldsText($query, ['name'], $text);
+    }
+
     public function scopeNeedsCoupon(Builder $query, bool $needs = true): void
     {
         $needs ? $query->whereNotNull('coupon_code') : $query->whereNull('coupon_code');

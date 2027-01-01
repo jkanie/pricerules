@@ -178,6 +178,27 @@ class ApiTest extends TestCase
         $this->getJson('/api/products?q[]=tea')->assertUnprocessable()->assertJsonValidationErrors('q');
     }
 
+    public function test_a_name_with_letters_past_a_to_z_is_found_by_its_own_text_on_every_database(): void
+    {
+        foreach ([['ECL-1', 'Éclair'], ['ECL-2', 'éclair'], ['UND', 'Ünd tea']] as [$sku, $name]) {
+            $this->postJson('/api/products', ['sku' => $sku, 'name' => $name, 'price_cents' => 300])->assertCreated();
+        }
+        $skus = fn (string $q) => array_column($this->getJson('/api/products?q='.urlencode($q))->assertOk()->json(), 'sku');
+
+        // Only A to Z are folded, on SQLite and on PostgreSQL alike. PostgreSQL's LOWER() made the name Éclair
+        // éclair, so ?q=Éclair found nothing there, and ?q=éclair found both.
+        $this->assertSame(['ECL-1'], $skus('Éclair'));
+        $this->assertSame(['ECL-2'], $skus('éclair'));
+        $this->assertSame(['ECL-1', 'ECL-2'], $skus('CLAIR'));
+        $this->assertSame(['UND'], $skus('Ünd TEA'));
+        $this->assertSame([], $skus('ünd'));
+
+        $this->postJson('/api/rules', ['name' => 'Été sale', 'type' => 'amount_off', 'params' => ['amount_cents' => 100]])
+            ->assertCreated();
+        $this->assertSame(['Été sale'], array_column($this->getJson('/api/rules?q='.urlencode('Été'))->assertOk()->json(), 'name'));
+        $this->assertSame([], $this->getJson('/api/rules?q='.urlencode('été'))->assertOk()->json());
+    }
+
     public function test_products_can_be_listed_by_price_range(): void
     {
         foreach ([['P-499', 499], ['P-500', 500], ['P-2000', 2000], ['P-2001', 2001]] as [$sku, $cents]) {
