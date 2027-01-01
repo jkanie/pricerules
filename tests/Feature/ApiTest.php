@@ -286,6 +286,24 @@ class ApiTest extends TestCase
         $this->getJson('/api/products?sort[]=sku')->assertUnprocessable()->assertJsonValidationErrors('sort');
     }
 
+    public function test_skus_and_names_sort_in_the_same_order_on_every_database(): void
+    {
+        foreach (['Z-2', 'Z1', 'Z_3', 'z0'] as $sku) {
+            $this->postJson('/api/products', ['sku' => $sku, 'name' => 'Item', 'price_cents' => 300])->assertCreated();
+        }
+        foreach ([['ORD-1', 'Teacup'], ['ORD-2', 'Tea cup'], ['ORD-3', 'tea-pot'], ['ORD-4', 'Éclair'], ['ORD-5', 'ab']] as [$sku, $name]) {
+            $this->postJson('/api/products', ['sku' => $sku, 'name' => $name, 'price_cents' => 300])->assertCreated();
+        }
+        $get = fn (string $query, string $key) => array_column($this->getJson('/api/products?'.$query)->assertOk()->json(), $key);
+
+        // Code point order, as SQLite compares. An en-US collation passes over - and _ at first: a PostgreSQL
+        // database in ICU en-US gave Z_3, Z-2, z0, Z1.
+        $this->assertSame(['Z-2', 'Z1', 'Z_3', 'z0'], $get('q=z', 'sku'));
+        $this->assertSame(['z0', 'Z_3', 'Z1', 'Z-2'], $get('q=z&sort=-sku', 'sku'));
+        $this->assertSame(['ab', 'Tea cup', 'tea-pot', 'Teacup', 'Éclair'], $get('q=ord-&sort=name', 'name'));
+        $this->artisan('products:list', ['--search' => 'z'])->expectsOutputToContain('Z-2')->assertSuccessful();
+    }
+
     public function test_products_can_be_listed_by_category(): void
     {
         $this->postJson('/api/products', ['sku' => 'BAG', 'name' => 'Bag', 'price_cents' => 500])->assertCreated();

@@ -32,13 +32,8 @@ class ProductController extends Controller
         $sort = (string) $request->query('sort', 'sku');
         $column = ltrim($sort, '-');
         $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
-        // Names sort with A to Z folded, as ?q= matches them, such that SQLite and PostgreSQL give the same order.
-        $query = $column === 'name'
-            ? Product::query()->orderByRaw('LOWER(name) '.$direction)
-            : Product::query()->orderBy($column, $direction);
-        if ($column !== 'sku') {
-            $query->orderBy('sku');
-        }
+        // SQLite and PostgreSQL give the same order (see Product::scopeSortedBy).
+        $query = Product::query()->sortedBy($column, $direction);
         if ($request->has('category')) {
             $category = $request->query('category');
             $category === null || $category === '' ? $query->whereNull('category') : $query->where('category', $category);

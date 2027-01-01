@@ -16,7 +16,7 @@ class ListProducts extends Command
     public function handle(): int
     {
         // The same order and category match as GET /api/products: by SKU, the category matched exactly.
-        $query = Product::query()->orderBy('sku');
+        $query = Product::query()->sortedBy('sku');
         $category = $this->option('category');
         if ($category !== null) {
             $query->where('category', $category);

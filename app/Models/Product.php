@@ -26,6 +26,23 @@ class Product extends Model
         self::whereHoldsText($query, ['sku', 'name'], $text);
     }
 
+    /**
+     * The order of GET /api/products and products:list, the same on SQLite and PostgreSQL: SKUs and names in code
+     * point order, names with A to Z folded, as ?q= matches them. Any other column, such as the price, has its SKU
+     * order for ties.
+     */
+    public function scopeSortedBy(Builder $query, string $column, string $direction = 'asc'): void
+    {
+        if ($column === 'sku' || $column === 'name') {
+            self::orderByText($query, $column, $direction, $column === 'name');
+        } else {
+            $query->orderBy($column, $direction);
+        }
+        if ($column !== 'sku') {
+            self::orderByText($query, 'sku', 'asc');
+        }
+    }
+
     /** @return array{sku: string, name: string, price_cents: int, cost_cents: ?int, category: ?string} */
     public function forEngine(): array
     {
