@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Pricing\Money;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -86,8 +87,8 @@ class ProductController extends Controller
         $data = $request->validate([
             'sku' => ['required', 'string', 'max:64', 'unique:products,sku'],
             'name' => ['required', 'string', 'max:255'],
-            'price_cents' => ['required', 'integer', 'min:0'],
-            'cost_cents' => ['nullable', 'integer', 'min:0'],
+            'price_cents' => ['required', 'integer', 'min:0', 'max:'.Money::MAX_CENTS],
+            'cost_cents' => ['nullable', 'integer', 'min:0', 'max:'.Money::MAX_CENTS],
             'category' => ['nullable', 'string', 'max:64'],
         ]);
 
@@ -108,8 +109,8 @@ class ProductController extends Controller
         $data = $request->validate([
             'sku' => ['prohibited'],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'price_cents' => ['sometimes', 'required', 'integer', 'min:0'],
-            'cost_cents' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'price_cents' => ['sometimes', 'required', 'integer', 'min:0', 'max:'.Money::MAX_CENTS],
+            'cost_cents' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:'.Money::MAX_CENTS],
             'category' => ['sometimes', 'nullable', 'string', 'max:64'],
         ]);
         $product->update($data);

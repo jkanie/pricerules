@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ApiClient;
 use App\Models\Product;
 use App\Models\Rule;
+use App\Pricing\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -424,5 +425,28 @@ class ApiTest extends TestCase
         $this->getJson('/api/rules/9223372036854775807')->assertNotFound();
         $this->getJson("/api/rules/{$id}")->assertOk()->assertJsonPath('name', 'x');
         $this->assertSame(1, Rule::count());
+    }
+
+    public function test_a_price_past_the_cap_is_refused(): void
+    {
+        $this->postJson('/api/products', ['sku' => 'BIG', 'name' => 'Big', 'price_cents' => Money::MAX_CENTS + 1])
+            ->assertStatus(422)->assertJsonValidationErrors('price_cents');
+        $this->postJson('/api/rules', ['name' => 'Huge', 'type' => 'order_amount_off', 'params' => ['amount_cents' => Money::MAX_CENTS + 1]])
+            ->assertStatus(422);
+    }
+
+    public function test_a_bundle_of_large_lines_is_priced_in_whole_cents(): void
+    {
+        // 2 lines of $500,000,000.00 each. The bundle split used to multiply 2 amounts of this size, pass
+        // PHP_INT_MAX, and answer 500.
+        $this->postJson('/api/products', ['sku' => 'TURBINE', 'name' => 'Turbine', 'price_cents' => 5_000_000])->assertCreated();
+        $this->postJson('/api/products', ['sku' => 'TOWER', 'name' => 'Tower', 'price_cents' => 5_000_000])->assertCreated();
+        $this->postJson('/api/rules', ['name' => 'Set', 'type' => 'bundle', 'params' => ['skus' => ['TURBINE', 'TOWER'], 'price_cents' => 9_000_000]])
+            ->assertCreated();
+        $this->postJson('/api/quotes', ['items' => [['sku' => 'TURBINE', 'quantity' => 10000], ['sku' => 'TOWER', 'quantity' => 10000]]])
+            ->assertOk()
+            ->assertJsonPath('lines.0.discount_cents', 5_000_000_000)
+            ->assertJsonPath('lines.1.discount_cents', 5_000_000_000)
+            ->assertJsonPath('total_cents', 90_000_000_000);
     }
 }

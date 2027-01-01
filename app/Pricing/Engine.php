@@ -256,7 +256,7 @@ final class Engine
                 $value = 0;
                 $weights = [];
                 foreach ($idx as $sku => $i) {
-                    $part = intdiv($lines[$i]['remaining'] * $sets * $need[$sku], $lines[$i]['quantity']);
+                    $part = Money::mulDiv($lines[$i]['remaining'], $sets * $need[$sku], $lines[$i]['quantity']);
                     $weights[$i] = $part;
                     $value += $part;
                 }

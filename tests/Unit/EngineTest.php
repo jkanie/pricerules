@@ -227,4 +227,30 @@ class EngineTest extends TestCase
             $this->assertSame(array_sum($w) === 0 ? 0 : $t, array_sum(Money::allocate($t, $w)));
         }
     }
+
+    public function test_money_steps_stay_exact_past_the_int_range(): void
+    {
+        // Each product here passes PHP_INT_MAX. Before, PHP made it a float and intdiv() threw a TypeError.
+        $this->assertSame([142857142857142857, 10003], Money::mulDivRem(10 ** 18, 10 ** 4, 7 * 10 ** 4, 3));
+        $this->assertSame([4611686018427387900, 8], Money::mulDivRem(2 ** 62 - 1, 2 ** 62 - 3, 2 ** 62, 5));
+        $this->assertSame([121932630271300119, 323273847], Money::mulDivRem(123456789012345678, 987654321, 1000000007, 42));
+        $this->assertSame([5000000000, 5000000000], Money::allocate(10 ** 10, [5 * 10 ** 10, 5 * 10 ** 10]));
+        $this->assertSame([999999999999997, 1, 2], Money::allocate(10 ** 15, [10 ** 15, 1, 2]));
+        $this->assertSame([299999999999995, 699999999999991, 13], Money::allocate(999_999_999_999_999, [3 * 10 ** 14, 7 * 10 ** 14 + 1, 13]));
+        $this->assertSame(333300000000000, Money::percentOf(10 ** 15, 3333));
+        $this->assertSame(10 ** 15, Money::share(10 ** 15, 10000, 10000, 10000));
+        $this->assertSame(350000000000000, Money::share(3 * 10 ** 14, 7, 3, 5000));
+    }
+
+    public function test_mul_div_matches_plain_arithmetic_where_that_fits(): void
+    {
+        mt_srand(3298);
+        for ($i = 0; $i < 20000; $i++) {
+            $a = mt_rand(0, 3_000_000_000);
+            $b = mt_rand(0, 3_000_000_000);
+            $c = mt_rand(1, 3_000_000_000);
+            $add = mt_rand(0, 3_000_000_000);
+            $this->assertSame([intdiv($a * $b + $add, $c), ($a * $b + $add) % $c], Money::mulDivRem($a, $b, $c, $add));
+        }
+    }
 }

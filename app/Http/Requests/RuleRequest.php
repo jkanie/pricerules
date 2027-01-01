@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Rule;
+use App\Pricing\Money;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule as V;
 
@@ -21,7 +22,7 @@ class RuleRequest extends FormRequest
         $byType = match ($this->input('type')) {
             'percent_off' => ['params.basis_points' => ['required', ...$bp]] + $targets,
             'amount_off' => [
-                'params.amount_cents' => ['required', 'integer', 'min:1'],
+                'params.amount_cents' => ['required', 'integer', 'min:1', 'max:'.Money::MAX_CENTS],
                 'params.per' => ['sometimes', V::in(['unit', 'line'])],
             ] + $targets,
             'buy_x_get_y' => [
@@ -41,11 +42,11 @@ class RuleRequest extends FormRequest
                 'params.items.*' => ['array:sku,quantity'],
                 'params.items.*.sku' => ['required', 'string', 'distinct', 'exists:products,sku'],
                 'params.items.*.quantity' => ['required', 'integer', 'min:1', 'max:1000'],
-                'params.price_cents' => ['required', 'integer', 'min:0'],
+                'params.price_cents' => ['required', 'integer', 'min:0', 'max:'.Money::MAX_CENTS],
             ],
             'order_amount_off' => [
-                'params.amount_cents' => ['required', 'integer', 'min:1'],
-                'params.min_subtotal_cents' => ['sometimes', 'integer', 'min:0'],
+                'params.amount_cents' => ['required', 'integer', 'min:1', 'max:'.Money::MAX_CENTS],
+                'params.min_subtotal_cents' => ['sometimes', 'integer', 'min:0', 'max:'.Money::MAX_CENTS],
             ],
             default => [],
         };
