@@ -379,8 +379,8 @@ POST /api/quotes
 ## Limits today
 
 - Tokens do not expire. A token works until `token:revoke` removes it.
-- Reading needs no token. Anyone who knows an order ID can therefore read that order with `GET /api/orders/{id}`.
-- There is no endpoint to change or remove a product.
+- Reading needs no token. Anyone who knows an order ID can therefore read that order with `GET /api/orders/{id}`, and order IDs count up from 1, so they are easy to guess.
+- There is no endpoint to remove a product. `PATCH /api/products/{sku}` changes 1.
 - A cart-wide discount that a floor cuts on 1 line is not moved to the other lines.
 - Prices have 1 currency, and taxes are not handled.
 - It has been built and tested on Linux only.
