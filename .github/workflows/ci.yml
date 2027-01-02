@@ -78,3 +78,27 @@ jobs:
           DB_USERNAME: postgres
           DB_PASSWORD: ""
         run: php artisan test
+
+  readme:
+    name: README set-up and sample quote
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: shivammathur/setup-php@2.40.0
+        with:
+          php-version: "8.4"
+          extensions: pdo_sqlite
+          coverage: none
+        env:
+          update: true
+      - name: Set-up steps, as the README gives them
+        run: |
+          python3 scripts/readme_check.py block "Set-up" > "$RUNNER_TEMP/setup.sh"
+          # The last step starts the server and does not return: run it in the background.
+          grep -qx 'php artisan serve' "$RUNNER_TEMP/setup.sh"
+          sed -i "s|^php artisan serve\$|php artisan serve > $RUNNER_TEMP/serve.log 2>\&1 \&|" "$RUNNER_TEMP/setup.sh"
+          cat "$RUNNER_TEMP/setup.sh"
+          bash -e "$RUNNER_TEMP/setup.sh"
+          for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8000/up && break; sleep 1; done
+      - name: Sample quote, as the README gives it
+        run: python3 scripts/readme_check.py request "Sample quote" http://127.0.0.1:8000

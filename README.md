@@ -176,7 +176,7 @@ DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_DATABASE=pricerules_test \
   DB_USERNAME=pricerules DB_PASSWORD=secret php artisan test
 ```
 
-On every push and pull request, GitHub Actions runs `vendor/bin/pint --test` with PHP 8.4. It also runs `php artisan test` with PHP 8.4 and 8.5, once on SQLite and once on a PostgreSQL 16 service (see [.github/workflows/ci.yml](.github/workflows/ci.yml)).
+On every push and pull request, GitHub Actions runs `vendor/bin/pint --test` with PHP 8.4. It also runs `php artisan test` with PHP 8.4 and 8.5, once on SQLite and once on a PostgreSQL 16 service (see [.github/workflows/ci.yml](.github/workflows/ci.yml)). A 3rd job runs the [Set-up](#set-up) steps as this README gives them, then sends the request in [Sample quote](#sample-quote) and fails unless the answer equals the one shown there. `scripts/readme_check.py` reads both from this file, such that a README step that stops working fails CI.
 
 Besides pushes and pull requests, GitHub Actions runs the CI work-flow every Monday at 09:41 UTC. A break that comes from a new release of a tool, a package, the runner image then shows within a week, with no push needed.
 
